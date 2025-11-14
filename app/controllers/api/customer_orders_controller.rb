@@ -1,5 +1,6 @@
 module Api
   class CustomerOrdersController < ApplicationController
+    before_action :authenticate_user! # ← usa JWT de Devise
     before_action :set_order, only: [:show, :update, :destroy]
     before_action :authenticate_admin!, only: [:destroy]
 
@@ -35,12 +36,12 @@ module Api
       params.require(:customer_order).permit(:status)
     end
 
-    # 🔐 Este método DEBE estar dentro del controlador
+    # 🔐 ahora verificamos con Devise el rol del usuario autenticado
     def authenticate_admin!
-      token = request.headers['Authorization']
-      if token != ENV['ADMIN_TOKEN']
-        render json: { error: 'Acceso no autorizado' }, status: :unauthorized
+      unless current_user&.admin?
+        render json: { error: 'Acceso solo para administradores' }, status: :unauthorized
       end
     end
   end
 end
+User

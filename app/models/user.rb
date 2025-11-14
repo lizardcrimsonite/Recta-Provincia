@@ -8,4 +8,13 @@ class User < ApplicationRecord
 
   # --- Roles ---
   enum :role, { cliente: "cliente", staff: "staff", admin: "admin" }, default: "cliente"
+
+  # IMPORTANTE: Prevenir que Devise intente usar sesiones
+  def self.serialize_into_session(record)
+    [record.id]
+  end
+
+  def self.serialize_from_session(keys, salt)
+    find_by(id: keys[0])
+  end
 end
